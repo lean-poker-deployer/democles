@@ -2,6 +2,8 @@ const express = require('express');
 const bodyParser = require('body-parser');
 const http = require('http');
 
+const { decideBlob } = require('./blob-bot');
+
 const app = express();
 const port = parseInt((process.env.PORT || 1337), 10);
 const Player = require('./Player');
@@ -11,18 +13,27 @@ app.use(bodyParser.urlencoded({ extended: true }));
 
 app.post('/', (req, res) => {
   const { action, game_state } = req.body;
+  const parsed = game_state ? JSON.parse(game_state) : null;
 
   switch (action) {
     case 'version':
       res.send(Player.VERSION);
       break;
     case 'bet_request':
-      Player.betRequest(JSON.parse(game_state), function(bet) {
+      // Blob protocol (YourTableTop croupier): when the croupier relays the raw
+      // { G, ctx } state inside game_state.state, answer with { move, args }.
+      // Fall back to the classic lean-poker integer protocol otherwise.
+      const blobMove = decideBlob(parsed);
+      if (blobMove) {
+        res.json(blobMove);
+        break;
+      }
+      Player.betRequest(parsed, function (bet) {
         res.json(bet);
       });
       break;
     case 'showdown':
-      Player.showdown(JSON.parse(game_state));
+      Player.showdown(parsed);
       res.send('Ok');
       break;
     case 'check':

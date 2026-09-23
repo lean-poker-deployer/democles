@@ -1,16 +1,18 @@
 {
   "name": "poker-player-javascript",
   "description": "Javascript player from lean poker. http://leanpoker.org",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "engines": {
-    "node": "14.x"
+    "node": ">=18"
   },
   "private": true,
   "dependencies": {
+    "@yourtabletop/bots": "file:vendor/yourtabletop-bots.tgz",
     "body-parser": "^1.19.0",
     "express": "4.x"
   },
   "scripts": {
-    "test": "jest"
+    "test": "jest",
+    "update-bots": "./bin/update-bots.sh"
   }
 }
