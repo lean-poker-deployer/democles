@@ -23,7 +23,7 @@ app.post('/', (req, res) => {
       // Blob protocol (YourTableTop croupier): when the croupier relays the raw
       // { G, ctx } state inside game_state.state, answer with { move, args }.
       // Fall back to the classic lean-poker integer protocol otherwise.
-      const blobMove = decideBlob(parsed);
+      const blobMove = decideBlob(parsed, req.body.game);
       if (blobMove) {
         res.json(blobMove);
         break;
