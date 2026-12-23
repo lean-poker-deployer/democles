@@ -2,6 +2,11 @@ const { createHoldemBot } = require('@yourtabletop/bots/holdem');
 const { createGomokuBot } = require('@yourtabletop/bots/gomoku');
 const { createReversiBot } = require('@yourtabletop/bots/reversi');
 const { createFourInARowBot } = require('@yourtabletop/bots/four-in-a-row');
+const { createGoBot } = require('@yourtabletop/bots/go');
+const { createRummyBot } = require('@yourtabletop/bots/rummy');
+const { createGermanRummyBot } = require('@yourtabletop/bots/german-rummy');
+const { createChessBot } = require('@yourtabletop/bots/chess');
+const { createSherpasBot } = require('@yourtabletop/bots/sherpas');
 
 // The lean-poker sandbox trio keeps its classic names; each is seated with a
 // different holdem personality so the three demo players still feel distinct.
@@ -27,10 +32,24 @@ function botFactoryFor(game) {
       return createReversiBot;
     case 'four-in-a-row':
       return createFourInARowBot;
+    case 'go':
+      return createGoBot;
+    case 'rummy':
+      return createRummyBot;
+    case 'german-rummy':
+      return createGermanRummyBot;
+    case 'chess':
+      return createChessBot;
+    case 'sherpas':
+      // Repack/triangles off by default (matches croupier setupData).
+      return (playerID, _seatName) => createSherpasBot(playerID);
     case 'holdem':
-    default:
       return (playerID, seatName) =>
         createHoldemBot(playerID, { personality: PERSONALITY_BY_NAME[seatName] || 'rock' });
+    default:
+      // Unknown game: no safe fallback. Returning null lets the caller report
+      // "no bot" instead of answering with a holdem-shaped move.
+      return null;
   }
 }
 
@@ -42,7 +61,8 @@ const instances = new Map(); // `${game}:${match_id}:${player_id}` -> BlobBot
 function botFor(game, matchID, playerID, seatName) {
   const key = `${game}:${matchID}:${playerID}`;
   if (!instances.has(key)) {
-    instances.set(key, botFactoryFor(game)(playerID, seatName));
+    const factory = botFactoryFor(game);
+    instances.set(key, factory ? factory(playerID, seatName) : null);
   }
   return instances.get(key);
 }
